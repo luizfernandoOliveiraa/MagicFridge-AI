@@ -11,7 +11,7 @@
 
 *   **AI-Powered Recipes:** Get creative recipe suggestions from a powerful AI based on your available ingredients.
 *   **Simple REST API:** Easy to integrate with any frontend or mobile application.
-*   **Database Integration:** Stores ingredient and recipe data (feature in development).
+*   **Database Integration:** Stores ingredient and recipe data.
 *   **Containerized:** Ready to run with Docker for easy setup and deployment.
 
 ## 🛠️ Technologies Used
@@ -41,34 +41,60 @@ git clone https://github.com/luizfernandoOliveiraa/MagicFridge-AI.git
 cd MagicFridgeAI
 ```
 
-### 2. Configure the Application
+### 2. Environment Configuration
 
-You need to provide your Gemini API key. Open the `src/main/resources/application.properties` file and add your key:
+To run the application, you need to configure your database credentials and your Gemini API key. The recommended way is to use environment variables.
 
+You can create a `.env` file in the root of the project (this file is ignored by Git) and place your variables there. The `docker-compose.yml` is already configured to load it.
+
+**Example `.env` file:**
+```
+# PostgreSQL Database Configuration
+DB_URL=jdbc:postgresql://db:5432/magicfridge
+DB_USER=admin
+DB_PASSWORD=admin
+
+# Gemini API Key
+GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+```
+
+Alternatively, you can modify the `src/main/resources/application.properties` file directly, but be careful not to commit sensitive information.
+
+**`application.properties`:**
 ```properties
+# Database Configuration
+spring.datasource.url=${DB_URL}
+spring.datasource.username=${DB_USER}
+spring.datasource.password=${DB_PASSWORD}
+
 # Gemini API Configuration
-gemini.api.key=YOUR_GEMINI_API_KEY
+gemini.api.key=${GEMINI_API_KEY}
 ```
 
 ### 3. Running the Application
 
-#### Using Maven
-You can run the application directly using the Spring Boot Maven plugin:
-
-```bash
-./mvnw spring-boot:run
-```
-
-The application will start on `http://localhost:8080`.
-
-#### Using Docker Compose
+#### Using Docker Compose (Recommended)
 The easiest way to get everything running, including the database.
 
 ```bash
 docker-compose up --build
 ```
 
-This command will build the application image, start a PostgreSQL container, and run the application, connecting it to the database.
+This command will build the application image, start a PostgreSQL container, and run the application, connecting it to the database using the variables from your `.env` file.
+
+#### Using Maven
+If you prefer to run the application directly using Maven, make sure you have a PostgreSQL instance running and have exported the environment variables.
+
+```bash
+export DB_URL=jdbc:postgresql://localhost:5432/magicfridge
+export DB_USER=admin
+export DB_PASSWORD=admin
+export GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+
+./mvnw spring-boot:run
+```
+
+The application will start on `http://localhost:8080`.
 
 ## 📖 API Documentation
 
@@ -99,7 +125,7 @@ Generates a recipe based on the provided ingredients.
 
 Database schema and initial data are managed by **Flyway**. Migration scripts are located in `src/main/resources/db/migration`.
 
-When the application starts, Flyway automatically checks for new migration scripts and applies them to the database, ensuring the schema is always up-to-date. A sample migration `V2__insert_initial_data.sql` is included to populate the database with some initial ingredients.
+When the application starts, Flyway automatically checks for new migration scripts and applies them to the database, ensuring the schema is always up-to-date.
 
 ## 🐳 Dockerization
 
